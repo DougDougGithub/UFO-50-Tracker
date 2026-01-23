@@ -1,0 +1,28 @@
+{
+  "name": "ufo-50-tracker",
+  "version": "1.0.0",
+  "description": "UFO 50 game tracker",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DougDougGithub/UFO-50-Tracker.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/DougDougGithub/UFO-50-Tracker/issues"
+  },
+  "homepage": "https://github.com/DougDougGithub/UFO-50-Tracker#readme",
+  "devDependencies": {
+    "vite": "^7.3.1"
+  },
+  "dependencies": {
+    "jquery": "^4.0.0"
+  }
+}
