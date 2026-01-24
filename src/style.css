@@ -1,0 +1,91 @@
+* {
+    background:#000b19;
+}
+
+body{
+    margin:0;
+    overflow-x: hidden;
+}
+
+#my-big-fat-sack {
+    /* background: linear-gradient(115deg, #ff00cc 0%, #2fff00 100%); */
+    /* background: repeating-linear-gradient( 135deg, #D97706 0px, #d97706 20px, #7c2d12 20px, #7c2d12 40px ); */
+    background: repeating-linear-gradient( 135deg, rgb(187,83,33) 0px, rgb(187,83,33) 40px, rgb(237,122,48) 40px, rgb(237,122,48) 80px);
+    display:flex;
+    flex-direction: column;
+    justify-content:start;
+    align-items:center;
+    width: 100%;
+    height: 100000vh;
+    /* padding-bottom: 50px; */
+
+    /* padding: 1.5em;
+    margin-bottom: 1.5em; */
+    border: 4px solid #002756;
+    border-radius: 20px;
+}
+
+
+
+
+h1 {
+    font-size: 4em;
+    text-align: center;
+    background: transparent;
+    font-family: "Special Gothic Expanded One", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.6;
+    font-weight: 400;
+    color: #ffffff;
+    margin:0;
+
+    /* border: 4px solid #000812;
+    border-radius: 20px;
+    border-width: 5px; */
+    -webkit-text-stroke: 2px black;
+    text-shadow: 3px 3px black;
+}
+
+
+#all-games-grid {    
+    display:grid;
+    /* width: 1250px;
+    height: 750px; */
+    width: 75vw;
+    height: auto;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap:10px;
+    background:transparent;
+
+    justify-items: center;
+    align-items: center;
+    justify-content: center; 
+    align-content: center;
+}
+
+.game-image {
+    /* background-color: blueviolet; */
+    width:100%;
+    height:100%;
+    /* min-width: 30px;
+    min-height: 37.5px; */
+}
+
+#the-secret {
+    font-size: 1.5em;
+    text-align: center;
+    background: transparent;
+    font-family: "Special Gothic Expanded One", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    color: #ffffff;
+    margin:0;
+
+    /* border: 4px solid #000812;
+    border-radius: 20px;
+    border-width: 5px; */
+    /* -webkit-text-stroke: 2px black;
+    text-shadow: 3px 3px black; */
+}
