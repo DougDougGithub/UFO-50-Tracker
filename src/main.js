@@ -97,12 +97,14 @@ function initGameElements() {
         const newBackground = document.createElement('img');
         newBackground.id = `game-${i}-background`;
         newBackground.classList.add('game-background');
+        newBackground.setAttribute('draggable', 'false');
         newGame.append(newBackground)
 
         // Create new Foreground Image
         const newForeground = document.createElement('img');
         newForeground.id = `game-${i}-foreground`;
         newForeground.classList.add('game-foreground');
+        newForeground.setAttribute('draggable', 'false');
         newGame.append(newForeground);
 
         updateGameVisual(newGame);

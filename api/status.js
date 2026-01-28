@@ -1,6 +1,5 @@
-
 /*
-DATA FORMAT
+REDIS DATA FORMAT
 KEY: "games:status"
 HASH: {0: XX, 1: YY, ... 49: ZZ}
 */

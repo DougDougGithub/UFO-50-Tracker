@@ -47,22 +47,29 @@ h1 {
 .game-tile {
     width:100%;
     height:100%;
+    transition: opacity 0.5s ease;
+    position: relative;   
+}
+
+/* 
+This is a "Decendent Selector" -> ".parent child"
+This applies to any <img> element inside elements with the class "game-tile." 
+Applies to ALL children and nested children inside this element 
+*/
+.game-tile img {
+    width:100%;
+    height:100%;
+    /* Helps prevent dragging of images */
     user-select: none;
     -webkit-user-drag: none;
     -moz-user-select: none;
-    transition: opacity 0.5s ease;
-    position: relative;
 }
 
 .game-background {
-    width:100%;
-    height:100%;
     opacity: 0.35;
 }
 
 .game-foreground {
-    width:100%;
-    height:100%;
     transition: opacity 0.3s ease, clip-path 0.3s ease;
     opacity: 1;
     /* Use position absolute to anchor it to the top left of the nearest non-static-positioned element (i.e. our game-tile) */
