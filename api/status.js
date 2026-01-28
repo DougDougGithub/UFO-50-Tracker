@@ -7,6 +7,7 @@ HASH: {0: XX, 1: YY, ... 49: ZZ}
 
 const VALID_STATUSES = new Set([
     'unfinished',
+    'half-finished',
     'finished'
 ]);
 

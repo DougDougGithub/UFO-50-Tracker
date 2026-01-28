@@ -25,12 +25,22 @@ async function apiPost(endpoint, body = {}) {
 // Updates a game's visual based on its custom data fields: gameId and state 
 function updateGameVisual(gameEl) {
     const gameId = Number(gameEl.dataset.gameId);
+    const foreground = document.getElementById(`game-${gameId}-foreground`);
+    const background = document.getElementById(`game-${gameId}-background`);
+    background.setAttribute('src', `/images/UFO 50 - Dusty Game ${gameId+1}.png`);
+    foreground.setAttribute('src', `/images/UFO 50 - Game ${gameId+1}.png`);    
     switch (gameEl.dataset.status) {
         case 'unfinished':
-            gameEl.setAttribute('src', `/images/UFO 50 - Dusty Game ${gameId+1}.png`);
+            foreground.classList.remove('no-crop', 'diagonal-crop');
+            foreground.classList.add('full-crop');
+            break;
+        case 'half-finished':
+            foreground.classList.remove('no-crop', 'full-crop');
+            foreground.classList.add('diagonal-crop');
             break;
         case 'finished':
-            gameEl.setAttribute('src', `/images/UFO 50 - Game ${gameId+1}.png`);
+            foreground.classList.remove('diagonal-crop', 'full-crop');
+            foreground.classList.add('no-crop');
             break;
     }
 }
@@ -74,12 +84,28 @@ async function getAllStatuses() {
 function initGameElements() {
     const gameGrid = document.querySelector('#all-games-grid');
     for (let i=0; i<50; i++) {
-        const newGame = document.createElement('img');
+        
+        // Create new Game Tile
+        const newGame = document.createElement('div');
         newGame.id = `game-${i}`;
-        newGame.classList.add('game-image');
-        newGame.setAttribute('src', `/images/UFO 50 - Dusty Game ${i+1}.png`);
+        newGame.classList.add('game-tile');
         newGame.dataset.gameId = i;
         newGame.dataset.status = 'unfinished'; // Set custom data field
+        gameGrid.append(newGame);
+
+        // Create new Background Image
+        const newBackground = document.createElement('img');
+        newBackground.id = `game-${i}-background`;
+        newBackground.classList.add('game-background');
+        newGame.append(newBackground)
+
+        // Create new Foreground Image
+        const newForeground = document.createElement('img');
+        newForeground.id = `game-${i}-foreground`;
+        newForeground.classList.add('game-foreground');
+        newGame.append(newForeground);
+
+        updateGameVisual(newGame);
 
         // Click listener that will update this game's status
         newGame.addEventListener('click', async function() {
@@ -88,6 +114,9 @@ function initGameElements() {
             // First change the game's status
             switch (this.dataset.status) {
                 case 'unfinished':
+                    this.dataset.status = 'half-finished';
+                    break;
+                case 'half-finished':
                     this.dataset.status = 'finished';
                     break;
                 case 'finished':
@@ -109,7 +138,6 @@ function initGameElements() {
                 console.error('Status API error:', error);
             }
         });
-        gameGrid.append(newGame);
     }
 }
 
