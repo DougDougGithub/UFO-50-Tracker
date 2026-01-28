@@ -1,112 +1,117 @@
-import $ from 'jquery';
 import './style.css';
 
-const $gameGrid = $('#all-games-grid');
-for (let i=0; i<50; i++) {
-    const $nextGame = $('<img>', {text: `${i}`, class: 'game-image', id: `game-${i}`});
-    $nextGame.attr('src', `/images/UFO 50 - Dusty Game ${i+1}.png`)
-    // $nextGame.attr('user-drag', 'none');
-    let finished = false;
-    $nextGame.on('click', async function() {
-        if (finished) {
-            $(this).attr('src', `/images/UFO 50 - Dusty Game ${i+1}.png`);
-        } else {
-            $(this).attr('src', `/images/UFO 50 - Game ${i+1}.png`);
-        }
-        finished = !finished; 
-        // SEND THIS UPDATE TO THE SERVER
-        console.log('Saving a score');
-        try {
-            const saveResult = await apiPost('/api/scores', { 
-                gameId: i, 
-                score: finished ? "finished" : "unfinished"
-            });
-            console.log('Save score result:', saveResult);
-        } catch (error) {
-            console.error('Score API error:', error);
-        }
-    });
-    // $nextGame.attr('data-gamestate', 'finished');
-    // $nextGame.attr('data-index', i);
-    // $nextGame.on('click', function() {
-    //     if ($(this).data("gamestate") === 'unfinished') {
-    //         $(this).attr('src', `/public/images/UFO 50 - Game ${$(this).data("index")+1}.png`);
-    //         $(this).data('gamestate', 'finished');
-    //     } else {
-    //         $(this).attr('src', `/public/images/UFO 50 - Dusty Game ${$(this).data("index")+1}.png`);
-    //         $(this).data('gamestate', 'unfinished');
-    //     }
-    // });
-    $gameGrid.append($nextGame);
-}
-
+// HTTP GET helper function
 async function apiGet(endpoint, params = {}) {
-    // Build query string from params object
-    // e.g., { playerId: "mario", limit: 10 } becomes "?playerId=mario&limit=10"
-    const queryString = new URLSearchParams(params).toString();
-    const url = queryString ? `${endpoint}?${queryString}` : endpoint;
-    
-    const response = await fetch(url);
+    const queryString = new URLSearchParams(params).toString(); // Build query string from params object,  e.g., { playerId: "mario", limit: 10 } becomes "?playerId=mario&limit=10"
+    const url = queryString ? `${endpoint}?${queryString}` : endpoint;    
+    const response = await fetch(url); // Send the HTTP request
     const data = await response.json();
     return data;
 }
 
+// HTTP POST helper function
 async function apiPost(endpoint, body = {}) {
     const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
+        method: 'POST',
+        headers: {
         'Content-Type': 'application/json', // Tell the server we're sending JSON
-      },
-      body: JSON.stringify(body), // Convert JS object to JSON string
+        },
+        body: JSON.stringify(body), // Convert JS object to JSON string
     });
     const data = await response.json();
     return data;
-  }
+}
 
-async function getScoresApi() {
-    console.log('Getting the scores...');
-    try {
-        // GET to retrieve the score
-        const getResult = await apiGet('/api/scores', {});
-        getResult.allScores.forEach((entry) => {
-            console.log("Here is the next entry...", entry);
-            let entryId = Number(entry['gameId']);
-            let entryScore = entry['score'];
-            const $img = $(`#game-${entryId}`);
-            if (entryScore === "finished") {
-                $img.attr('src', `/images/UFO 50 - Game ${entryId+1}.png`)
-            } else {
-                $img.attr('src', `/images/UFO 50 - Dusty Game ${entryId+1}.png`)
-            }
-            
-        });
-        console.log('Got scores:', getResult);
-    } catch (error) {
-        console.error('Score API error:', error);
+// Updates a game's visual based on its custom data fields: gameId and state 
+function updateGameVisual(gameEl) {
+    const gameId = Number(gameEl.dataset.gameId);
+    switch (gameEl.dataset.status) {
+        case 'unfinished':
+            gameEl.setAttribute('src', `/images/UFO 50 - Dusty Game ${gameId+1}.png`);
+            break;
+        case 'finished':
+            gameEl.setAttribute('src', `/images/UFO 50 - Game ${gameId+1}.png`);
+            break;
     }
 }
-await getScoresApi();
-// setTimeout(getScoresApi, 5000);
 
-// async function setScoreApi() {
-//     // const playerId = $('#score-player-id').val() || 'mario';
-//     // const score = parseInt($('#score-value').val()) || Math.floor(Math.random() * 10000);
-    
-//     console.log('Saving a score');
-    
-//     try {
-//         // POST to save the score
-//         const saveResult = await apiPost('/api/scores', { 
-//             gameId: 2, 
-//             score: "unfinished" 
-//         });
-//         console.log('Save score result:', saveResult);
-//     } catch (error) {
-//         console.error('Score API error:', error);
-//     }
-// }
-// await setScoreApi();
+// Retrieves all 50 game statuses from server and updates them
+async function getAllStatuses() {
+    console.log('Getting ALL the game status...');
+    try {
+        // GET to retrieve the status
+        const getResult = await apiGet('/api/status', {});
 
+        console.log("Here's the getResult", getResult);
+        // Check if error
+        if (getResult == null || !getResult.success) { // Checks for both null and undefined
+            console.log("Failed to get DB results", getResult);
+            return
+        }
+        // Check if the statuses are empty
+        const allStatuses = getResult.allStatuses;
+        if (allStatuses == null) {
+            console.log('No statuses retrieved from the DB!');
+            return;
+        }
 
+        // Go through all retrieved game statuses
+        console.log('Got statuses:', allStatuses);
+        for (const [gameId, status] of Object.entries(allStatuses)) {
+            const nextGame = document.getElementById(`game-${gameId}`);
+            // First update the game's state
+            nextGame.dataset.status = status;
+            // Then update visuals based on new status
+            updateGameVisual(nextGame)
+        }
+        
+    } catch (error) {
+        console.error('Status API error:', error);
+    }
+}
 
+// Create all 50 game images with default values
+function initGameElements() {
+    const gameGrid = document.querySelector('#all-games-grid');
+    for (let i=0; i<50; i++) {
+        const newGame = document.createElement('img');
+        newGame.id = `game-${i}`;
+        newGame.classList.add('game-image');
+        newGame.setAttribute('src', `/images/UFO 50 - Dusty Game ${i+1}.png`);
+        newGame.dataset.gameId = i;
+        newGame.dataset.status = 'unfinished'; // Set custom data field
 
+        // Click listener that will update this game's status
+        newGame.addEventListener('click', async function() {
+
+            console.log(`CLICKED! Updating Game ${i+1} status`);
+            // First change the game's status
+            switch (this.dataset.status) {
+                case 'unfinished':
+                    this.dataset.status = 'finished';
+                    break;
+                case 'finished':
+                    this.dataset.status = 'unfinished';
+                    break;
+            }
+
+            // Now update game's visuals
+            updateGameVisual(this);
+
+            // Lastly, send updated status to server
+            try {
+                const saveResult = await apiPost('/api/status', { 
+                    gameId: this.dataset.gameId,
+                    status: this.dataset.status
+                });
+                console.log('Save game status result:', saveResult);
+            } catch (error) {
+                console.error('Status API error:', error);
+            }
+        });
+        gameGrid.append(newGame);
+    }
+}
+
+initGameElements();
+await getAllStatuses();

@@ -1,0 +1,85 @@
+
+/*
+DATA FORMAT
+KEY: "games:status"
+HASH: {0: XX, 1: YY, ... 49: ZZ}
+*/
+
+const VALID_STATUSES = new Set([
+    'unfinished',
+    'finished'
+]);
+
+import redis from './_lib/redis.js';
+
+export default async function handler(req, res) {
+
+    // GET SCORES
+    if (req.method === 'GET') {
+
+        try {
+            // Return the full hash of all 50 game states
+            const key = `games:status`;
+            const allStatuses = await redis.hgetall(key);
+            return res.status(200).json({
+                success: true,
+                allStatuses: allStatuses,
+                message: 'allStatuses retrieved'
+            });
+        } catch (error) {
+            console.error('Redis GET error:', error);
+            return res.status(500).json({
+                success: false,
+                error: 'Failed to retrieve statuses from database'
+            });
+        } 
+
+    } else if (req.method === 'POST') {
+        const rawGameId = req.body.gameId;
+        const rawStatus = req.body.status;
+
+        // VALIDATIONS
+        // Check that we received a gameId
+        if (rawGameId == null || rawGameId === '') {
+            return res.status(400).json({success: false, error: "Must provide a gameId"});
+        }
+        // Check that gameId is an int from 0 to 49
+        const gameId = Number(rawGameId);
+        if (!Number.isInteger(gameId) || gameId < 0 || gameId >= 50) {
+            return res.status(400).json({ success: false, error: "Invalid gameId, must be an int between 0 and 49"});
+        }
+        // Check that status is a string
+        if (rawStatus == null || typeof rawStatus !== 'string') {
+            return res.status(400).json({ success:false, error: 'Status is required'});
+        }
+        // Normalize status value
+        const status = rawStatus.trim().toLowerCase(); 
+        // Check that status is in our set of valid statuses
+        if (!VALID_STATUSES.has(status)) {
+            return res.status(400).json({success: false, error: "Must provide a valid game status"});
+        }
+
+        try {
+            // Use HSET to store a new value for this field, inside this key's hash
+            const key = `games:status`;
+            await redis.hset(key, {[gameId]: status});
+        
+            return res.status(200).json({
+                success: true,
+                myGameId: gameId,
+                myStatus: status,
+                message: `Status of "${status}" saved for ${gameId}`
+            });
+        
+        } catch (error) {
+            console.error('Redis SET error:', error);
+            return res.status(500).json({success: false, error: 'Failed to save score to database'});
+        }
+    }
+  
+    // Method not allowed
+    return res.status(405).json({
+        success: false,
+        error: 'Method not allowed. Use GET to retrieve or POST to set score.'
+    });
+}
