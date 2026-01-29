@@ -11,6 +11,7 @@ const VALID_STATUSES = new Set([
 ]);
 
 import redis from './_lib/redis.js';
+import pusher from './_lib/pusher.js';
 
 export default async function handler(req, res) {
 
@@ -63,7 +64,14 @@ export default async function handler(req, res) {
             // Use HSET to store a new value for this field, inside this key's hash
             const key = `games:status`;
             await redis.hset(key, {[gameId]: status});
-        
+
+            // Trigger Pusher event to tell all clients to update
+            const CHANNEL_NAME = 'game-channel';
+            const EVENT_TYPE = 'status-update';
+            await pusher.trigger(CHANNEL_NAME, EVENT_TYPE, {gameId: gameId, status: status});
+            console.log(`Triggered Pusher event for Channel:${CHANNEL_NAME} and EventType:${EVENT_TYPE}`);
+            
+            // Send response to client
             return res.status(200).json({
                 success: true,
                 myGameId: gameId,

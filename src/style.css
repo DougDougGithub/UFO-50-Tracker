@@ -107,6 +107,23 @@ For each clip-path, need to have the same number of crop points (i.e. 4) in orde
     );
 }
 
+.pusher-notifications {
+    font-family: "Special Gothic Expanded One", sans-serif;
+    font-style: italic;
+    margin-top: 1.5rem;
+    opacity: 0.5;
+    color: #ffffff;
+    text-shadow: 2px 2px black;
+    font-size: clamp(.4rem, 1.5vw, 2vw);
+    line-height: 2;
+    font-weight: 100;
+    opacity: 0;
+    transition: opacity 300ms ease;
+}
+
+.visible-text {
+    opacity: 1;
+}
 
 #the-secret {
     font-size: 1.5em;

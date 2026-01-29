@@ -1,4 +1,5 @@
 import './style.css';
+import Pusher from 'pusher-js';
 
 // HTTP GET helper function
 async function apiGet(endpoint, params = {}) {
@@ -23,7 +24,7 @@ async function apiPost(endpoint, body = {}) {
 }
 
 // Updates a game's visual based on its custom data fields: gameId and state 
-function updateGameVisual(gameEl) {
+function updateGameVisuals(gameEl) {
     const gameId = Number(gameEl.dataset.gameId);
     const foreground = document.getElementById(`game-${gameId}-foreground`);
     const background = document.getElementById(`game-${gameId}-background`);
@@ -47,12 +48,11 @@ function updateGameVisual(gameEl) {
 
 // Retrieves all 50 game statuses from server and updates them
 async function getAllStatuses() {
-    console.log('Getting ALL the game status...');
+    console.log('Getting ALL the game statuses...');
     try {
         // GET to retrieve the status
         const getResult = await apiGet('/api/status', {});
 
-        console.log("Here's the getResult", getResult);
         // Check if error
         if (getResult == null || !getResult.success) { // Checks for both null and undefined
             console.log("Failed to get DB results", getResult);
@@ -66,13 +66,13 @@ async function getAllStatuses() {
         }
 
         // Go through all retrieved game statuses
-        console.log('Got statuses:', allStatuses);
+        console.log('Got game statuses from server, updating states now');
         for (const [gameId, status] of Object.entries(allStatuses)) {
             const nextGame = document.getElementById(`game-${gameId}`);
             // First update the game's state
             nextGame.dataset.status = status;
             // Then update visuals based on new status
-            updateGameVisual(nextGame)
+            updateGameVisuals(nextGame)
         }
         
     } catch (error) {
@@ -107,7 +107,7 @@ function initGameElements() {
         newForeground.setAttribute('draggable', 'false');
         newGame.append(newForeground);
 
-        updateGameVisual(newGame);
+        updateGameVisuals(newGame);
 
         // Click listener that will update this game's status
         newGame.addEventListener('click', async function() {
@@ -127,7 +127,7 @@ function initGameElements() {
             }
 
             // Now update game's visuals
-            updateGameVisual(this);
+            updateGameVisuals(this);
 
             // Lastly, send updated status to server
             try {
@@ -143,5 +143,53 @@ function initGameElements() {
     }
 }
 
+let pusherClient = null;
+let pusherChannel = null;
+
+function initPusher() {
+    const PUSHER_KEY = '232b5796704eab734850';
+	const PUSHER_CLUSTER = 'us2';
+    const CHANNEL_NAME = 'game-channel';
+    const EVENT_TYPE = 'status-update';
+
+    // Create Pusher client (only needs key + cluster, NOT the secret)
+	pusherClient = new Pusher(PUSHER_KEY, {cluster: PUSHER_CLUSTER,});
+
+    // Subscribe to a channel
+	pusherChannel = pusherClient.subscribe(CHANNEL_NAME);
+
+    // Listen for update events on the channel
+	pusherChannel.bind(EVENT_TYPE, (data) => {
+		console.log('Client received a pusher event:', data);
+        const updatedGame = document.getElementById(`game-${data.gameId}`);
+        updatedGame.dataset.status = data.status;
+        updateGameVisuals(updatedGame);
+	});
+
+    // Connection state handlers
+    const pusherStatusDiv = document.querySelector('.pusher-notifications');
+	pusherClient.connection.bind('connected', () => {
+        // Fade the message in, then fade it out after 2 seconds
+        pusherStatusDiv.textContent = "Connected to Pusher!";
+        pusherStatusDiv.classList.add('visible-text');
+        setTimeout(() => {pusherStatusDiv.classList.remove('visible-text');}, 2000);
+		console.log('Pusher connected!');
+	});
+	pusherClient.connection.bind('disconnected', () => {
+		pusherStatusDiv.textContent = "Disconnected from Pusher 😭";
+        pusherStatusDiv.classList.add('visible-text');
+        setTimeout(() => {pusherStatusDiv.classList.remove('visible-text');}, 2000);
+		console.log('Pusher disconnected');
+	});
+	pusherClient.connection.bind('error', (err) => {
+		pusherStatusDiv.textContent = "Got a Pusher error 😡";
+        pusherStatusDiv.classList.add('visible-text');
+        setTimeout(() => {pusherStatusDiv.classList.remove('visible-text');}, 2000);
+		console.error('Pusher error:', err);
+	});
+}
+
 initGameElements();
+initPusher();
 await getAllStatuses();
+document.getElementById('the-secret').textContent = `DougDoug's credit card number is 4177-${1000 + Math.floor(Math.random() * 9000)}-${1000 + Math.floor(Math.random() * 9000)}-${1000 + Math.floor(Math.random() * 9000)}`
