@@ -9,6 +9,7 @@ body{
 }
 
 #main-container {
+    box-sizing: border-box;
     background: repeating-linear-gradient( 135deg, rgb(187,83,33) 0px, rgb(187,83,33) 40px, rgb(237,122,48) 40px, rgb(237,122,48) 80px);
     display:flex;
     flex-direction: column;
@@ -27,26 +28,25 @@ h1 {
     margin:0; /* Browser adds margin automatically for some dumb reason */
 
     color: #ffffff;
-    -webkit-text-stroke: 2px black;
-    text-shadow: 5px 5px 0px black;
-    white-space: nowrap;
-    font-size: clamp(1rem, 3.8vw, 5vw);
+    -webkit-text-stroke: 0.04em black;
+    text-shadow: 0.07em 0.07em black;
+    
+    font-size: clamp(0.5rem, 3.8vw, 5vw);
     line-height: 1.6;
     font-weight: 400;
 }
 
 #all-games-grid {    
     display:grid;
-    width: 75vw;
-    height: 40vw;
-    grid-template-columns: repeat(10, 1fr);
-    grid-template-rows: repeat(5, 1fr);
-    gap:15px;
+    width: 85vw; /* The grid width will scale dynamically with the viewport*/
+    max-width: 1350px;
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    gap:10px;
 }
 
 .game-tile {
     width:100%;
-    height:100%;
+    height:auto;
     transition: opacity 0.5s ease;
     position: relative;   
 }
@@ -132,4 +132,20 @@ For each clip-path, need to have the same number of crop points (i.e. 4) in orde
     font-weight: 400;
     color: #ffffff;
     margin:0;
+}
+
+/* ipads sized overrides*/
+@media (max-width: 700px) {
+    #all-games-grid {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap:5px;
+    }
+}
+
+/* mobile-only overrides here */
+@media (max-width: 480px) {
+    #all-games-grid {
+        grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+        gap:5px;
+    }
 }
