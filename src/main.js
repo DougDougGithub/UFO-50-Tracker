@@ -183,6 +183,7 @@ let pusherClient = null;
 let pusherChannel = null;
 
 function initPusher() {
+    return
     const PUSHER_KEY = '232b5796704eab734850';
 	const PUSHER_CLUSTER = 'us2';
     const CHANNEL_NAME = 'game-channel';
@@ -227,7 +228,7 @@ function initPusher() {
 		pusherStatusDiv.textContent = "Got a Pusher error 😡";
         pusherStatusDiv.classList.add('visible-text');
         setTimeout(() => {pusherStatusDiv.classList.remove('visible-text');}, 2000);
-		console.error('Pusher error:', err);
+		console.error('Pusher error:', err.error.data.message);
 	});
 }
 
