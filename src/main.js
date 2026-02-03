@@ -183,7 +183,7 @@ let pusherClient = null;
 let pusherChannel = null;
 
 function initPusher() {
-    const PUSHER_KEY = '232b5796704eab734850';
+    const PUSHER_KEY = '27c9d6c890d94db0c485';
 	const PUSHER_CLUSTER = 'us2';
     const CHANNEL_NAME = 'game-channel';
     const EVENT_TYPE = 'status-update';
@@ -236,6 +236,25 @@ function initPusher() {
 // ---------------------------------------
 
 initGameElements();
-initPusher();
+
+// Temporarily disabling Pusher, hit the quota
+// initPusher();
+
 await getAllStatuses();
 document.getElementById('the-secret').textContent = `DougDoug's credit card number is 4177-${1000 + Math.floor(Math.random() * 9000)}-${1000 + Math.floor(Math.random() * 9000)}-${1000 + Math.floor(Math.random() * 9000)}`
+
+// A message about Pusher
+const pusherStatusDiv = document.querySelector('.pusher-notifications');
+pusherStatusDiv.textContent = "Live Updates are disabled cause we used all the data 😭 It'll now sync every 2 seconds";
+pusherStatusDiv.classList.add('visible-text');
+setTimeout(() => {pusherStatusDiv.classList.remove('visible-text');}, 5000);
+console.log('Pusher connected!');
+
+// Start polling
+setInterval(async () => {
+    try {
+        await getAllStatuses();
+    } catch (error) {
+        console.error('Server polling error:', error);
+    }
+}, 2000);

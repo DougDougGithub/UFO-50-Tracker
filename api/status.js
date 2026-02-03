@@ -81,10 +81,11 @@ export default async function handler(req, res) {
             await redis.hset(key, {[gameId]: status});
 
             // Trigger Pusher event to tell all clients to update
-            const CHANNEL_NAME = 'game-channel';
-            const EVENT_TYPE = 'status-update';
-            await pusher.trigger(CHANNEL_NAME, EVENT_TYPE, {userId: userId, gameId: gameId, status: status});
-            console.log(`Triggered Pusher event for Channel:${CHANNEL_NAME} and EventType:${EVENT_TYPE}`);
+            // TEMPORARILY DISABLED BECAUSE HIT PUSHER LIMIT
+            // const CHANNEL_NAME = 'game-channel';
+            // const EVENT_TYPE = 'status-update';
+            // await pusher.trigger(CHANNEL_NAME, EVENT_TYPE, {userId: userId, gameId: gameId, status: status});
+            // console.log(`Triggered Pusher event for Channel:${CHANNEL_NAME} and EventType:${EVENT_TYPE}`);
             
             // Send response to client
             return res.status(200).json({
