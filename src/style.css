@@ -41,6 +41,7 @@ h1 {
     width: 85vw; /* The grid width will scale dynamically with the viewport*/
     max-width: 1350px;
     grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    /* grid-template-columns: repeat(10, minmax(126px, 1fr)); */
     gap:10px;
 }
 
@@ -140,9 +141,8 @@ For each clip-path, need to have the same number of crop points (i.e. 4) in orde
         grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
         gap:5px;
     }
-}
+} 
 
-/* mobile-only overrides here */
 @media (max-width: 480px) {
     #all-games-grid {
         grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));

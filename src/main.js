@@ -152,7 +152,7 @@ function initGameElements() {
                     break;
             }
 
-            // Now update game's visuals
+            // // Now update game's visuals
             updateGameVisuals(this);
 
             // Lastly, send updated status to server
@@ -183,7 +183,6 @@ let pusherClient = null;
 let pusherChannel = null;
 
 function initPusher() {
-    return
     const PUSHER_KEY = '232b5796704eab734850';
 	const PUSHER_CLUSTER = 'us2';
     const CHANNEL_NAME = 'game-channel';
