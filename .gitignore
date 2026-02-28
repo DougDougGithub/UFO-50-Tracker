@@ -140,3 +140,8 @@ dist
 .pnp.*
 .vercel
 .env*.local
+
+# MacOS files because it likes to be stupid
+.DS_Store
+.AppleDouble
+.LSOverride
